@@ -15,6 +15,14 @@ const pool = new Pool({
 app.use(cors());
 app.use(express.json());
 
+app.use('/api', (req, res, next) => {
+  const key = req.get('x-api-key');
+  if (!process.env.API_KEY || key !== process.env.API_KEY) {
+    return res.status(401).json({ error: 'Неверный или отсутствует ключ доступа' });
+  }
+  next();
+});
+
 function parseBody(body) {
   const name = String(body.investors_name ?? '').trim();
   const to = String(body.invested_to ?? '').trim();
